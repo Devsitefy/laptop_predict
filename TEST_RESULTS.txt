@@ -1,0 +1,16 @@
+test_artifact_contains_300_trees_and_preprocessor (test_project.ProjectTests.test_artifact_contains_300_trees_and_preprocessor) ... ok
+test_both_demos_predict_and_match_model_schema (test_project.ProjectTests.test_both_demos_predict_and_match_model_schema) ... ok
+test_conversion_uses_100_inr_nominal (test_project.ProjectTests.test_conversion_uses_100_inr_nominal) ... ok
+test_currency_parsing_distinguishes_foreign_and_invalid_prices (test_project.ProjectTests.test_currency_parsing_distinguishes_foreign_and_invalid_prices) ... ok
+test_mismatched_artifact_is_refused (test_project.ProjectTests.test_mismatched_artifact_is_refused) ... ok
+test_missing_optional_fields_reaches_imputer (test_project.ProjectTests.test_missing_optional_fields_reaches_imputer) ... ok
+test_missing_required_unknown_category_and_invalid_rating (test_project.ProjectTests.test_missing_required_unknown_category_and_invalid_rating) ... ok
+test_size_conversion_and_core_name (test_project.ProjectTests.test_size_conversion_and_core_name) ... ok
+test_streamlit_ui_demo_and_invalid_input (test_project.ProjectTests.test_streamlit_ui_demo_and_invalid_input) ... ok
+test_training_procedure_runs_with_disjoint_model_groups (test_project.ProjectTests.test_training_procedure_runs_with_disjoint_model_groups) ... ok
+test_wrong_category_does_not_become_a_numeric_feature (test_project.ProjectTests.test_wrong_category_does_not_become_a_numeric_feature) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.838s
+
+OK
