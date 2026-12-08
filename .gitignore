@@ -1,5 +1,9 @@
 .venv/
 __pycache__/
-.pytest_cache/
-.DS_Store
-generated/
+*.pyc
+*.tmp
+candidate/
+*.lock
+celerybeat-schedule*
+
+.idea/

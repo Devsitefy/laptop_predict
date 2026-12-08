@@ -1,0 +1,12 @@
+{% macro card(row) %}
+<article class="panel card">
+<small>{{ row.store }} · {{ row.region }}</small>
+<h3><a href="/offers/{{ row.sku }}">{{ row.name }}</a></h3>
+<p>{{ row.cpu }}<br>{{ row.gpu }}</p>
+<div class="pills"><span>{{ row.ram_gb }} ГБ ОЗУ</span><span>{{ row.ssd_gb }} ГБ SSD</span><span>{{ row.screen_in }}″</span></div>
+{% if row.changes %}<p class="difference">{{ row.changes|join(' · ') }}</p>{% endif %}
+{% if row.delta_percent is defined and row.delta_percent < 0 %}<p class="difference">{{ -row.delta_percent }}% дешевле медианы точных предложений</p>{% endif %}
+<div class="card-end"><strong>{{ row.price_rub|rub }}</strong><a href="{{ row.url }}" target="_blank" rel="noopener noreferrer">В магазин ↗</a></div>
+<p class="muted observed">Замер: {{ row.observed_at[:16]|replace('T',' ') }} UTC</p>
+</article>
+{% endmacro %}

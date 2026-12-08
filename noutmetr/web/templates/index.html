@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero"><small>МОСКВА · ЦЕНЫ В РУБЛЯХ</small>
+<h1>Найдите ноутбук.<br><em>Проверьте цену.</em></h1>
+<p>Отфильтруйте предложения магазина или оцените свою конфигурацию по характеристикам.</p>
+<a class="button" href="/estimate">Оценить конфигурацию →</a></section>
+<div class="sectionhead"><h2>Предложения</h2>{% if stamp %}<span>{{ all_count }} в каталоге · последний сбор {{ stamp }} UTC</span>{% endif %}</div>
+<form class="panel filters" method="get" action="/catalog">
+<label>Поиск<input name="q" value="{{ q }}" placeholder="Например, Lenovo RTX 5060"></label>
+<label>Бренд<select name="brand"><option value="">Все бренды</option>{% for b in brands %}<option {% if b == brand %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+<label>Магазин<select name="store"><option value="">Все магазины</option>{% for s in stores %}<option {% if s == store %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>ОЗУ от<select name="ram">{% for n in [0,8,16,32,64] %}<option value="{{ n }}" {% if n == ram %}selected{% endif %}>{{ n ~ ' ГБ' if n else 'Любой объём' }}</option>{% endfor %}</select></label>
+<button>Найти</button>
+</form>
+<p class="muted">Найдено: {{ total }} · Сначала дешевле</p>
+<div class="cards">{% for row in rows %}
+<article class="panel card"><small>{{ row.brand }} · {{ row.store }}</small>
+<h3><a href="/offers/{{ row.sku }}">{{ row.name }}</a></h3>
+<p>{{ row.cpu }}<br>{{ row.gpu }}</p>
+<div class="pills"><span>{{ row.ram_gb }} ГБ ОЗУ</span><span>{{ row.ssd_gb }} ГБ SSD</span><span>{{ row.screen_in }}″</span></div>
+<div class="card-end"><strong>{{ row.price_rub|rub }}</strong><a href="/offers/{{ row.sku }}">Подробнее →</a></div></article>
+{% else %}<p>Нет предложений. Попробуйте другой фильтр или обновите каталог.</p>{% endfor %}</div>
+<div class="paging">{% if page > 1 %}<a href="/catalog?page={{ page - 1 }}&q={{ q|urlencode }}&brand={{ brand|urlencode }}&store={{ store|urlencode }}&ram={{ ram }}">← Назад</a>{% endif %}{% if rows %}<span>Страница {{ page }}</span>{% endif %}{% if has_next %}<a href="/catalog?page={{ page + 1 }}&q={{ q|urlencode }}&brand={{ brand|urlencode }}&store={{ store|urlencode }}&ram={{ ram }}">Дальше →</a>{% endif %}</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }} · Ноутметр{% endblock %}
+{% block body %}
+<section class="page-title"><a href="/catalog">← К каталогу</a><p><small>{{ item.store }} · {{ item.region }}</small></p><h1>{{ item.name }}</h1>
+<p>{{ item.cpu }} · {{ item.gpu }} · {{ item.ram_gb }} ГБ ОЗУ · {{ item.ssd_gb }} ГБ SSD · {{ item.screen_in }}″</p>
+<div class="offer-price">{{ item.price_rub|rub }}</div>
+<a class="button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Открыть в магазине ↗</a> <a href="/estimate?sku={{ item.sku }}">Оценить конфигурацию →</a></section>
+<section class="panel metrics"><h2>История цены</h2>
+{% if series|length > 1 %}
+<svg viewBox="0 0 600 160" role="img" aria-label="Изменение цены по порядку замеров"><polyline points="{{ points }}" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+{% else %}<p>Есть только один замер. Данных пока недостаточно, чтобы судить о скидке.</p>{% endif %}
+{% if reference %}
+<p>Отклонение от медианы предыдущих замеров за 30 дней: <strong>{{ '%+.1f'|format(delta) }}%</strong> (ориентир {{ reference|rub }}).</p>
+{% elif series|length > 1 %}
+<p>Для сравнения с медианой нужно минимум три предыдущих дня с замерами.</p>
+{% endif %}
+<table><thead><tr><th>Замер, UTC</th><th>Цена</th></tr></thead><tbody>
+{% for dt, price in series|reverse %}<tr><td>{{ dt[:16]|replace('T',' ') }}</td><td>{{ price|rub }}</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}

@@ -1,0 +1,7 @@
+.venv
+.git
+__pycache__
+*.pyc
+*.tmp
+data/*.lock
+data/celerybeat-schedule*

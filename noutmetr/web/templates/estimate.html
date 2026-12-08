@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Оценка конфигурации · Ноутметр{% endblock %}
+{% block body %}
+<section class="page-title"><small>МОСКВА · {{ offers_count }} ПРЕДЛОЖЕНИЙ · {{ stores_count }} ИСТОЧНИКА</small><h1>Подберите ноутбук</h1><p>Укажите характеристики, чтобы увидеть оценку модели и реальные предложения с такой конфигурацией.</p></section>
+<p><a href="/search">Найти по процессору или видеокарте без оценки →</a></p>
+{% if options %}
+<div class="pills">{% for preset in presets %}<a href="/?sku={{ preset.sku }}">{{ preset.label }} →</a>{% endfor %}</div>
+<form id="estimate" class="panel config">
+{% for field, label in [('brand','Бренд'),('cpu','Процессор'),('gpu','Видеокарта'),('ram_gb','Оперативная память, ГБ'),('ssd_gb','SSD, ГБ'),('screen_in','Экран, дюймы')] %}
+<label>{{ label }}<select name="{{ field }}" {% if field != "brand" %}required{% endif %}><option value="">{{ "Любой" if field == "brand" else "Выберите" }}</option>
+{% for val in options[field] %}<option value="{{ val }}" {% if sample.get(field)|string == val|string %}selected{% endif %}>{{ val }}</option>{% endfor %}
+</select></label>
+{% endfor %}
+<label>Бюджет до, ₽<input type="number" name="budget" min="5000" max="2000000" placeholder="Необязательно"></label>
+<button>Оценить и найти →</button>
+</form>
+<section aria-live="polite" id="prediction"></section>
+{% if metrics %}<details class="panel metrics"><summary>Как проверили оценку</summary>
+<p>На независимой от подбора модели выборке ({{ metrics.test_rows }} предложений) средняя абсолютная ошибка: <strong>{{ metrics.mae_rub|rub }}</strong>. Среди ноутбуков до 100 000 ₽: <strong>{{ metrics.mae_under_100k_rub|rub }}</strong> ({{ metrics.under_100k_rows }} предложений).</p>
+<p>Это статистика по тестовым предложениям, не гарантия точности для отдельного ноутбука.</p></details>{% endif %}
+{% else %}<p class="panel"></p>{% endif %}
+{% endblock %}

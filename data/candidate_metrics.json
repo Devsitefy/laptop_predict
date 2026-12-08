@@ -1,0 +1,75 @@
+{
+  "rows": 1478,
+  "train_rows": 1237,
+  "test_rows": 241,
+  "groups": 374,
+  "winner": "hist_boost",
+  "selection_cv": {
+    "median": {
+      "mae_rub": 54781.98,
+      "mean_bias_rub": -22520.0,
+      "median_absolute_error_rub": 37663.0,
+      "mae_under_100k_rub": 37920.17,
+      "under_100k_rows": 513,
+      "r2": -0.0839
+    },
+    "random_forest": {
+      "mae_rub": 30499.06,
+      "mean_bias_rub": -5695.31,
+      "median_absolute_error_rub": 18203.89,
+      "mae_under_100k_rub": 15994.67,
+      "under_100k_rows": 513,
+      "r2": 0.6506
+    },
+    "extra_trees_log": {
+      "mae_rub": 25168.61,
+      "mean_bias_rub": -9668.27,
+      "median_absolute_error_rub": 12207.33,
+      "mae_under_100k_rub": 10970.32,
+      "under_100k_rows": 513,
+      "r2": 0.7132
+    },
+    "hist_boost": {
+      "mae_rub": 23072.72,
+      "mean_bias_rub": -6482.19,
+      "median_absolute_error_rub": 11213.39,
+      "mae_under_100k_rub": 9729.18,
+      "under_100k_rows": 513,
+      "r2": 0.7481
+    }
+  },
+  "holdout": {
+    "median": {
+      "mae_rub": 92841.75,
+      "mean_bias_rub": -59116.58,
+      "median_absolute_error_rub": 40890.0,
+      "mae_under_100k_rub": 37898.12,
+      "under_100k_rows": 104,
+      "r2": -0.1948
+    },
+    "random_forest": {
+      "mae_rub": 40577.04,
+      "mean_bias_rub": -23836.97,
+      "median_absolute_error_rub": 16865.04,
+      "mae_under_100k_rub": 14590.44,
+      "under_100k_rows": 104,
+      "r2": 0.7446
+    },
+    "hist_boost": {
+      "mae_rub": 35836.42,
+      "mean_bias_rub": -26767.13,
+      "median_absolute_error_rub": 12864.48,
+      "mae_under_100k_rub": 7343.35,
+      "under_100k_rows": 104,
+      "r2": 0.7431
+    }
+  },
+  "mae_rub": 35836.42,
+  "mean_bias_rub": -26767.13,
+  "median_absolute_error_rub": 12864.48,
+  "mae_under_100k_rub": 7343.35,
+  "under_100k_rows": 104,
+  "r2": 0.7431,
+  "median_mae_rub": 92841.75,
+  "reason": "Ошибка кандидата выше допустимого порога."
+}

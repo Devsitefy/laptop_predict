@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Ноутметр{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+<script src="{{ url_for('static', path='estimate.js') }}" defer></script>
+</head>
+<body>
+<header class="top"><div class="shell nav"><a class="logo" href="/"><span>↗</span> Ноутметр</a><nav><a href="/">Подбор</a><a href="/search">Только поиск</a><a href="/catalog">Каталог</a></nav></div></header>
+<main class="shell">{% block body %}{% endblock %}</main>
+<footer class="shell">Ноутметр</footer>
+</body>
+</html>

@@ -1,0 +1,40 @@
+x-app: &app
+  image: noutmetr-local
+  build: .
+  environment:
+    CELERY_BROKER_URL: redis://redis:6379/0
+    LAPTOP_DATA_DIR: /app/data
+    LAPTOP_REFRESH_HOUR: "${LAPTOP_REFRESH_HOUR:-6}"
+    LAPTOP_REFRESH_MINUTE: "${LAPTOP_REFRESH_MINUTE:-0}"
+  volumes:
+    - ./data:/app/data
+  depends_on:
+    redis:
+      condition: service_healthy
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-state:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  web:
+    <<: *app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${LAPTOP_WEB_PORT:-8001}:8000"
+  worker:
+    <<: *app
+    command: ["python", "-m", "celery", "-A", "noutmetr.tasks:app", "worker", "--concurrency=1", "--loglevel=INFO"]
+    restart: unless-stopped
+  beat:
+    <<: *app
+    command: ["python", "-m", "celery", "-A", "noutmetr.tasks:app", "beat", "--loglevel=INFO", "--schedule=/app/data/celerybeat-schedule"]
+    restart: unless-stopped
+volumes:
+  redis-state:

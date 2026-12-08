@@ -1,0 +1,75 @@
+{
+  "rows": 1358,
+  "train_rows": 1153,
+  "test_rows": 205,
+  "groups": 338,
+  "winner": "hist_boost",
+  "selection_cv": {
+    "median": {
+      "mae_rub": 68017.4,
+      "mean_bias_rub": -29940.68,
+      "median_absolute_error_rub": 43903.5,
+      "mae_under_100k_rub": 47820.47,
+      "under_100k_rows": 415,
+      "r2": -0.131
+    },
+    "random_forest": {
+      "mae_rub": 35259.92,
+      "mean_bias_rub": -9742.95,
+      "median_absolute_error_rub": 19400.75,
+      "mae_under_100k_rub": 15639.97,
+      "under_100k_rows": 415,
+      "r2": 0.6562
+    },
+    "extra_trees_log": {
+      "mae_rub": 26686.24,
+      "mean_bias_rub": -10281.21,
+      "median_absolute_error_rub": 12372.69,
+      "mae_under_100k_rub": 9711.12,
+      "under_100k_rows": 415,
+      "r2": 0.7486
+    },
+    "hist_boost": {
+      "mae_rub": 26441.23,
+      "mean_bias_rub": -10184.77,
+      "median_absolute_error_rub": 13321.07,
+      "mae_under_100k_rub": 9870.51,
+      "under_100k_rows": 415,
+      "r2": 0.7713
+    }
+  },
+  "holdout": {
+    "median": {
+      "mae_rub": 45639.23,
+      "mean_bias_rub": 7077.0,
+      "median_absolute_error_rub": 40090.0,
+      "mae_under_100k_rub": 44527.47,
+      "under_100k_rows": 116,
+      "r2": -0.0139
+    },
+    "random_forest": {
+      "mae_rub": 19380.28,
+      "mean_bias_rub": 2524.31,
+      "median_absolute_error_rub": 12399.17,
+      "mae_under_100k_rub": 11612.96,
+      "under_100k_rows": 116,
+      "r2": 0.7576
+    },
+    "hist_boost": {
+      "mae_rub": 14856.51,
+      "mean_bias_rub": 1758.73,
+      "median_absolute_error_rub": 8590.64,
+      "mae_under_100k_rub": 10269.75,
+      "under_100k_rows": 116,
+      "r2": 0.7778
+    }
+  },
+  "mae_rub": 14856.51,
+  "mean_bias_rub": 1758.73,
+  "median_absolute_error_rub": 8590.64,
+  "mae_under_100k_rub": 10269.75,
+  "under_100k_rows": 116,
+  "r2": 0.7778,
+  "median_mae_rub": 45639.23,
+  "trained_at": "2026-12-08T11:34:00+00:00"
+}

@@ -1,0 +1,23 @@
+{% from "offer_card.html" import card %}
+<div class="results">
+<div class="cards summary">
+<div class="panel"><small>ОЦЕНКА МОДЕЛИ</small><h2>{{ prediction_rub|rub if prediction_rub else 'Недостаточно данных' }}</h2><p>Ориентир по конфигурации, не цена покупки.</p></div>
+<div class="panel"><small>МИНИМУМ В КАТАЛОГЕ</small><h2>{{ lowest|rub if lowest else 'Нет совпадений' }}</h2><p>{{ exact_count }} точных предложений · магазинов: {{ stores }}</p></div>
+<div class="panel"><small>МЕДИАНА ТОЧНЫХ ЦЕН</small><h2>{{ reference|rub if reference else 'Мало цен для сравнения' }}</h2><p>Нужно от трёх предложений минимум из двух магазинов.</p></div>
+</div>
+
+<h2>Точные совпадения</h2>
+<p>Те же CPU, GPU, ОЗУ, SSD и диагональ{% if budget %} · бюджет до {{ budget|rub }}{% endif %}.</p>
+{% if exact %}
+<div class="cards">{% for row in exact %}{{ card(row) }}{% endfor %}</div>
+{% elif exact_count %}
+<p>Точных совпадений в бюджете нет. Самое дешёвое из найденных стоит {{ lowest|rub }}.</p>
+{% else %}
+<p>Таких предложений в текущем срезе нет. Попробуйте конфигурацию из примеров.</p>
+{% endif %}
+{% if alternatives %}
+<h2>Близкие варианты</h2>
+<p>Тот же процессор и видеокарта, но могут отличаться объём памяти, SSD или диагональ.</p>
+<div class="cards">{% for row in alternatives %}{{ card(row) }}{% endfor %}</div>
+{% endif %}
+</div>

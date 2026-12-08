@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "offer_card.html" import card %}
+{% block title %}Только поиск · Ноутметр{% endblock %}
+{% block body %}
+<section class="page-title">
+  <small>ЦЕНЫ ИЗ МАГАЗИНОВ · БЕЗ ПРОГНОЗА</small>
+  <h1>Поиск по комплектующим</h1>
+  <p>Выберите процессор, видеокарту или оба. Остальные параметры указывать не обязательно.</p>
+</section>
+<form class="panel config" action="/search" method="get">
+  {% for part, title in [('cpu','Процессор'),('gpu','Видеокарта'),('brand','Бренд')] %}
+  <label>{{ title }}
+    <select name="{{ part }}">
+      <option value="">Не важно</option>
+      {% for option in options[part] %}
+      <option value="{{ option }}" {% if part_key(part, option) == selected[part] %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endfor %}
+  <label>Бюджет до, ₽<input type="number" name="budget" min="5000" max="2000000" value="{{ budget }}" placeholder="Необязательно"></label>
+  <button>Найти предложения →</button>
+</form>
+{% if invalid_budget %}
+<p role="alert">Укажите бюджет от 5 000 до 2 000 000 ₽ или оставьте поле пустым.</p>
+{% elif searched %}
+<div class="sectionhead"><h2>Предложения</h2><span>Найдено: {{ total }} · магазинов: {{ stores }} · сначала дешевле</span></div>
+  {% if rows %}
+  <div class="cards">{% for row in rows %}{{ card(row) }}{% endfor %}</div>
+  {% if page_count > 1 %}
+  {% set query = 'cpu=' ~ (cpu|urlencode) ~ '&gpu=' ~ (gpu|urlencode) ~ '&brand=' ~ (brand|urlencode) ~ '&budget=' ~ (budget|urlencode) %}
+  <div class="paging">
+  {% if page > 1 %}<a href="/search?{{ query }}&page={{ page - 1 }}">← Назад</a>{% endif %}
+  <span>Страница {{ page }} из {{ page_count }}</span>
+  {% if page < page_count %}<a href="/search?{{ query }}&page={{ page + 1 }}">Дальше →</a>{% endif %}
+  </div>
+  {% endif %}
+  {% else %}<p>Подходящих предложений нет. Попробуйте снять ограничение по бюджету или оставить только один параметр.</p>{% endif %}
+{% elif brand or budget %}
+<p>Выберите хотя бы процессор или видеокарту.</p>
+{% endif %}
+{% endblock %}
