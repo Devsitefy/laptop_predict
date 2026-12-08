@@ -1,11 +1,36 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name }} · Ноутметр{% endblock %}
 {% block body %}
-<section class="page-title"><a href="/catalog">← К каталогу</a><p><small>{{ item.store }} · {{ item.region }}</small></p><h1>{{ item.name }}</h1>
-<p>{{ item.cpu }} · {{ item.gpu }} · {{ item.ram_gb }} ГБ ОЗУ · {{ item.ssd_gb }} ГБ SSD · {{ item.screen_in }}″</p>
-<div class="offer-price">{{ item.price_rub|rub }}</div>
-<a class="button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Открыть в магазине ↗</a> <a href="/estimate?sku={{ item.sku }}">Оценить конфигурацию →</a></section>
-<section class="panel metrics"><h2>История цены</h2>
+<section class="page-title">
+<a href="/">← К поиску</a><p><small>{{ item.store }} · {{ item.region }} · цена от {{ item.observed_at[:10] }}</small></p><h1>{{ item.name }}</h1>
+<p>{{ item.cpu }} · {{ item.gpu }} · {{ selected.ram }} ГБ ОЗУ · {{ selected.ssd }} ГБ SSD · {{ item.screen_in }}″{% if selected.parts %} после апгрейда{% endif %}</p>
+<div class="offer-price">{{ selected.total|rub }}</div>
+{% if selected.parts %}
+<p>Итого с апгрейдом. Ноутбук в магазине: {{ item.price_rub|rub }} ({{ item.ram_gb }} ГБ ОЗУ и {{ item.ssd_gb }} ГБ SSD).</p>
+<ul>
+{% for part in selected.parts %}<li>{{ part.recipe }} {{ part.price|rub }}</li>{% endfor %}
+<li>Установка: {{ selected.install|rub }}</li>
+</ul>
+<p><a href="{{ selected.source }}">Спецификация производителя</a>. Детали рассчитаны по тарифам; в цену магазина они не входят.</p>
+{% endif %}
+{% if upgrade_unavailable %}<p role="status">Апгрейд для этого предложения не подтверждён или цена устарела. Ниже оценка штатной конфигурации.</p>{% endif %}
+<a class="button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Открыть в магазине ↗</a>
+</section>
+<section class="panel upgrade-card">
+  <h2>Стоит ли брать?</h2>
+  {% if evaluation.model_price %}
+  <p>Оценка модели для {% if selected.parts %}конфигурации после апгрейда{% else %}этой конфигурации{% endif %}: <strong>{{ evaluation.model_price|rub }}</strong>.</p>
+  {% if evaluation.model_error %}<p>Средняя абсолютная ошибка на отложенных данных для этого ценового сегмента: около {{ evaluation.model_error|rub }}. Это ориентир, не гарантия точности для этой модели.</p>{% endif %}
+  {% else %}
+  <p>Оценка модели недоступна для этой конфигурации.</p>
+  {% endif %}
+  <p><strong>{{ evaluation.advice }}</strong></p>
+  {% if evaluation.cheaper %}
+    {% set option = evaluation.cheaper %}
+    <p><a href="/offers/{{ option.row.sku|urlencode }}{% if option.query %}?{{ option.query }}{% endif %}">{{ option.row.name }}</a> · {{ option.total|rub }}{% if option.parts %} с апгрейдом{% endif %} · разница {{ option.saving|rub }}.</p>
+  {% endif %}
+</section>
+<section class="panel metrics"><h2>История цены ноутбука{% if selected.parts %} без апгрейда{% endif %}</h2>
 {% if series|length > 1 %}
 <svg viewBox="0 0 600 160" role="img" aria-label="Изменение цены по порядку замеров"><polyline points="{{ points }}" fill="none" stroke="currentColor" stroke-width="3"/></svg>
 {% else %}<p>Есть только один замер. Данных пока недостаточно, чтобы судить о скидке.</p>{% endif %}

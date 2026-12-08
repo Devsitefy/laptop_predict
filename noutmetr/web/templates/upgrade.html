@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Готовый или апгрейд · Ноутметр{% endblock %}
+{% macro rub(amount) %}{{ "{:,}".format(amount|int).replace(",", " ") }} ₽{% endmacro %}
+{% block body %}
+<section class="page-title">
+  <small>ПОИСК ПО ХАРАКТЕРИСТИКАМ</small>
+  <h1>Подберите ноутбук</h1>
+  <p>Заполните только то, что важно. Покажем готовые ноутбуки и варианты с апгрейдом в одном списке, от самого дешёвого. Откройте карточку, чтобы проверить цену.</p>
+  <p><a href="/?cpu=Intel+Core+i7&amp;ram=32&amp;ssd=512">Пример: Intel Core i7 / 32 ГБ / 512 ГБ</a></p>
+</section>
+<form class="panel config" action="/" method="get">
+  <input type="hidden" name="find" value="true">
+  <label>Процессор
+    <input name="cpu" list="upgrade-cpus" value="{{ cpu }}" maxlength="100" placeholder="Например, Intel Core i7">
+    <datalist id="upgrade-cpus">
+      {% for option in families + cpus %}<option value="{{ option }}"></option>{% endfor %}
+    </datalist>
+  </label>
+  <label>ОЗУ, от
+    <select name="ram">
+      <option value="0">Любое</option>
+      {% for size in [8, 16, 24, 32, 48, 64, 96, 128] %}<option value="{{ size }}"{% if ram == size %} selected{% endif %}>{{ size }} ГБ</option>{% endfor %}
+    </select>
+  </label>
+  <label>SSD, от
+    <select name="ssd">
+      <option value="0">Любой</option>
+      {% for size, name in [(256, "256 ГБ"), (512, "512 ГБ"), (1000, "1 ТБ"), (2000, "2 ТБ")] %}
+      <option value="{{ size }}"{% if ssd == size %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Видеокарта
+    <input name="gpu" list="upgrade-gpus" value="{{ gpu }}" maxlength="100" placeholder="Не важно">
+    <datalist id="upgrade-gpus">{% for option in gpus %}<option value="{{ option }}"></option>{% endfor %}</datalist>
+  </label>
+  <label>Бренд
+    <input name="brand" list="search-brands" value="{{ brand }}" maxlength="100" placeholder="Любой">
+    <datalist id="search-brands">{% for option in brands %}<option value="{{ option }}"></option>{% endfor %}</datalist>
+  </label>
+  <label>Диагональ, ″
+    <input name="screen" type="number" step="0.1" min="9" max="21" value="{{ screen or '' }}" placeholder="Любая">
+  </label>
+  <label>Бюджет до, ₽
+    <input name="budget" type="number" step="1" min="0" max="2000000" value="{{ budget or '' }}" placeholder="Без ограничения">
+  </label>
+  <button>Найти →</button>
+</form>
+<p>ОЗУ и SSD считаются по фиксированным тарифам, установка — 2 000 ₽ за один апгрейд. Цены ноутбуков не старше 36 часов. Доставка и перенос данных не включены.</p>
+{% if model_price %}
+<section class="panel upgrade-card"><h2>Оценка заданной конфигурации: {{ rub(model_price) }}</h2><p>Это оценка модели, не цена покупки. Конкретное предложение проверяется в его карточке.</p></section>
+{% elif full_config %}
+<p>Модель не может оценить эту конфигурацию. Реальные предложения ниже.</p>
+{% endif %}
+{% if result %}
+<div class="sectionhead"><h2>Подходящие предложения</h2><span>Готовых: {{ result.ready_count }} · с апгрейдом: {{ result.upgrade_count }}</span></div>
+{% if not items %}
+  <p>Нет свежих подходящих предложений. Попробуйте выбрать более широкую серию процессоров, снять фильтр по видеокарте или обновить каталог.</p>
+{% else %}
+  <div class="upgrade-grid">
+    {% for item in items %}
+    <article class="panel upgrade-card">
+      <small>{% if loop.first and page == 1 %}САМАЯ НИЗКАЯ ЦЕНА · {% endif %}{% if item.parts %}С АПГРЕЙДОМ{% else %}ГОТОВЫЙ{% endif %}</small>
+      <h3><a href="/offers/{{ item.row.sku|urlencode }}{% if item.query %}?{{ item.query }}{% endif %}">{{ item.row.name }}</a></h3>
+      <p>{{ item.row.cpu }} · {{ item.row.gpu }} · {{ item.ram }} ГБ ОЗУ · {{ item.ssd }} ГБ SSD</p>
+      {% if item.parts %}
+        <p>Штатно: {{ item.row.ram_gb }} ГБ ОЗУ и {{ item.row.ssd_gb }} ГБ SSD. Ноутбук: {{ rub(item.row.price_rub) }}.</p>
+        <ul>{% for part in item.parts %}<li>{{ part.recipe }} <strong>{{ rub(part.price) }}</strong></li>{% endfor %}
+        <li>Установка: {{ rub(item.install) }}</li></ul>
+        <p><a href="{{ item.source }}">Спецификация производителя</a></p>
+      {% endif %}
+      <p><strong>{{ rub(item.total) }}</strong> · {{ item.row.store }} · {{ item.row.observed_at[:10] }}</p>
+      {% if loop.first and page == 1 and item.parts %}
+        {% if result.cheapest_ready is not none %}
+          <p><strong>На {{ rub(result.cheapest_ready - item.total) }} дешевле самого дешёвого готового из этой выдачи.</strong></p>
+        {% else %}
+          <p>Готовых по этим фильтрам нет. Здесь показана расчётная стоимость апгрейда, а не экономия.</p>
+        {% endif %}
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+  <p>У разных моделей могут отличаться экран, видеокарта и ОС. Ранжирование сравнивает цену только среди предложений, которые проходят выбранные фильтры.</p>
+  {% if pages > 1 %}
+  <div class="paging">
+    {% if page > 1 %}<a href="/?{{ query }}&amp;page={{ page - 1 }}">← Назад</a>{% endif %}
+    <span>Страница {{ page }} из {{ pages }}</span>
+    {% if page < pages %}<a href="/?{{ query }}&amp;page={{ page + 1 }}">Дальше →</a>{% endif %}
+  </div>
+  {% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

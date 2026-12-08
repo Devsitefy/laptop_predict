@@ -45,7 +45,7 @@ class ComponentsTest(unittest.TestCase):
             outputs.append((result["exact_count"],result["prediction_rub"],result["lowest"]))
         self.assertEqual(len(set(outputs)),1)
         self.assertIsNotNone(outputs[0][1])
-        html=c.get("/?sku="+row["sku"]).text
-        gpu = re.search(r'<select name="gpu".*?</select>',html,re.S)[0]
-        self.assertEqual(len(re.findall(r'<option value="NVIDIA GeForce RTX 3050"',gpu)),1)
-        self.assertRegex(gpu,r'value="NVIDIA GeForce RTX 3050"\s+selected')
+        html = c.get("/", params={"gpu": "NVIDIA GeForce RTX 3050"}).text
+        gpu = re.search(r'<datalist id="upgrade-gpus">.*?</datalist>', html, re.S)[0]
+        self.assertEqual(len(re.findall(r'<option value="NVIDIA GeForce RTX 3050"', gpu)), 1)
+        self.assertRegex(html, r'name="gpu"[^>]+value="NVIDIA GeForce RTX 3050"')

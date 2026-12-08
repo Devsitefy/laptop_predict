@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from statistics import median
 
 from fastapi import APIRouter, HTTPException, Query, Request
@@ -7,8 +7,10 @@ from noutmetr.catalog.components import LABELS, key as component_key, label_opti
 from noutmetr.catalog.history import observations
 from noutmetr.catalog.matching import cpu_key, gpu_key, search_parts
 from noutmetr.catalog.repository import catalog
+from noutmetr.catalog.upgrade_search import ranked_search
 from noutmetr.config import DATA_DIR as DATA
 from noutmetr.web.presentation import templates
+from noutmetr.web.price_advice import evaluate_offer
 
 router = APIRouter()
 
@@ -67,10 +69,27 @@ def component_search(
 
 
 @router.get("/offers/{sku}")
-def offer(request: Request, sku: str):
-    row = next((r for r in catalog() if r["sku"] == sku), None)
+def offer(
+    request: Request, sku: str,
+    ram: int | None = Query(None, ge=2, le=256),
+    ssd: int | None = Query(None, ge=64, le=16000),
+):
+    rows = catalog()
+    row = next((r for r in rows if r["sku"] == sku), None)
     if row is None:
         raise HTTPException(404, "Предложение не найдено")
+    now = datetime.now(timezone.utc)
+    selected = {"row": row, "total": int(row["price_rub"]), "parts": [], "install": 0, "source": None,
+                "ram": int(row["ram_gb"]), "ssd": int(row["ssd_gb"])}
+    upgrade_unavailable = False
+    if ram is not None or ssd is not None:
+        calculated = ranked_search([row], "", "", ram or selected["ram"], ssd or selected["ssd"],
+                                   now=now)["results"]
+        if calculated:
+            selected = calculated[0]
+        else:
+            upgrade_unavailable = True
+    evaluation = evaluate_offer(row, rows, selected, now)
     series = observations(DATA / "history.sqlite3", row["store"], row["region"], sku)
     if not series:
         series = [(row["observed_at"], int(row["price_rub"]))]
@@ -85,5 +104,6 @@ def offer(request: Request, sku: str):
     reference = median(daily.values()) if len(daily) >= 3 else None
     delta = round(100 * (int(row["price_rub"]) - reference) / reference, 1) if reference else None
     return templates.TemplateResponse(request, "offer.html", {
-        "item": row, "series": series, "points": points, "reference": reference, "delta": delta,
+        "item": row, "selected": selected, "evaluation": evaluation, "upgrade_unavailable": upgrade_unavailable,
+        "series": series, "points": points, "reference": reference, "delta": delta,
     })

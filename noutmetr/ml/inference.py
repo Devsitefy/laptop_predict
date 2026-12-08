@@ -39,6 +39,12 @@ def prediction(inputs):
         candidates = [v for v in options[field] if component_key(field, v) == component_key(field, value)]
         return min(candidates, key=lambda v: (-frequencies[field][v], v.casefold(), v), default=None)
 
+    if inputs["ssd_gb"] not in options["ssd_gb"]:
+        equivalents = {1000: 1024, 1024: 1000, 2000: 2048, 2048: 2000}
+        equivalent = equivalents.get(inputs["ssd_gb"])
+        if equivalent in options["ssd_gb"]:
+            inputs["ssd_gb"] = equivalent
+
     for field in ("ram_gb", "ssd_gb", "screen_in"):
         if inputs[field] not in options[field]:
             return None

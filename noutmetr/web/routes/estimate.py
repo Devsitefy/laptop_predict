@@ -13,7 +13,6 @@ from noutmetr.web.schemas import Laptop
 router = APIRouter()
 
 
-@router.get("/")
 @router.get("/estimate")
 def estimate(request: Request, sku: str = ""):
     rows = catalog()

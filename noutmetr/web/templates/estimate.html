@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Оценка конфигурации · Ноутметр{% endblock %}
 {% block body %}
-<section class="page-title"><small>МОСКВА · {{ offers_count }} ПРЕДЛОЖЕНИЙ · {{ stores_count }} ИСТОЧНИКА</small><h1>Подберите ноутбук</h1><p>Укажите характеристики, чтобы увидеть оценку модели и реальные предложения с такой конфигурацией.</p></section>
+<section class="page-title"><small>МОСКВА · {{ offers_count }} ПРЕДЛОЖЕНИЙ · {{ stores_count }} ИСТОЧНИКА</small><h1>Подберите ноутбук</h1><p>Укажите характеристики, чтобы увидеть оценку модели и реальные предложения с такой конфигурацией.</p><p><a href="/upgrade">Сравнить готовые конфигурации и апгрейд →</a></p>
+</section>
 <p><a href="/search">Найти по процессору или видеокарте без оценки →</a></p>
 {% if options %}
 <div class="pills">{% for preset in presets %}<a href="/?sku={{ preset.sku }}">{{ preset.label }} →</a>{% endfor %}</div>
@@ -18,5 +19,5 @@
 {% if metrics %}<details class="panel metrics"><summary>Как проверили оценку</summary>
 <p>На независимой от подбора модели выборке ({{ metrics.test_rows }} предложений) средняя абсолютная ошибка: <strong>{{ metrics.mae_rub|rub }}</strong>. Среди ноутбуков до 100 000 ₽: <strong>{{ metrics.mae_under_100k_rub|rub }}</strong> ({{ metrics.under_100k_rows }} предложений).</p>
 <p>Это статистика по тестовым предложениям, не гарантия точности для отдельного ноутбука.</p></details>{% endif %}
-{% else %}<p class="panel"></p>{% endif %}
+{% else %}<p class="panel">Модель пока не обучена.</p>{% endif %}
 {% endblock %}
