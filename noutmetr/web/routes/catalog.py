@@ -7,6 +7,8 @@ from noutmetr.catalog.components import LABELS, key as component_key, label_opti
 from noutmetr.catalog.history import observations
 from noutmetr.catalog.matching import cpu_key, gpu_key, search_parts
 from noutmetr.catalog.repository import catalog
+from noutmetr.catalog.upgrade import fresh
+from noutmetr.catalog.upgrade_coverage import compatibility, plan_for
 from noutmetr.catalog.upgrade_search import ranked_search
 from noutmetr.config import DATA_DIR as DATA
 from noutmetr.web.presentation import templates
@@ -90,6 +92,15 @@ def offer(
         else:
             upgrade_unavailable = True
     evaluation = evaluate_offer(row, rows, selected, now)
+    upgrade_links = []
+    stock = {"ram": int(row["ram_gb"]), "ssd": int(row["ssd_gb"])}
+    if not selected["parts"] and fresh(row.get("observed_at"), now):
+        for label, target_ram, target_ssd in (
+            ("ОЗУ до 32 ГБ", 32, stock["ssd"]),
+            ("SSD до 1 ТБ", stock["ram"], 1000),
+        ):
+            if plan_for(row, stock, target_ram, target_ssd):
+                upgrade_links.append((label, target_ram, target_ssd))
     series = observations(DATA / "history.sqlite3", row["store"], row["region"], sku)
     if not series:
         series = [(row["observed_at"], int(row["price_rub"]))]
@@ -104,6 +115,6 @@ def offer(
     reference = median(daily.values()) if len(daily) >= 3 else None
     delta = round(100 * (int(row["price_rub"]) - reference) / reference, 1) if reference else None
     return templates.TemplateResponse(request, "offer.html", {
-        "item": row, "selected": selected, "evaluation": evaluation, "upgrade_unavailable": upgrade_unavailable,
+        "item": row, "compatibility": compatibility(row), "upgrade_links": upgrade_links, "selected": selected, "evaluation": evaluation, "upgrade_unavailable": upgrade_unavailable,
         "series": series, "points": points, "reference": reference, "delta": delta,
     })

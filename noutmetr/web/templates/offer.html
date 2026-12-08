@@ -17,6 +17,14 @@
 <a class="button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Открыть в магазине ↗</a>
 </section>
 <section class="panel upgrade-card">
+  <h2>Совместимость апгрейда</h2>
+  <p>ОЗУ: {{ compatibility.ram }}. SSD: {{ compatibility.ssd }}.</p>
+  {% if compatibility.source %}<p><a href="{{ compatibility.source }}">{{ compatibility.platform }} · спецификация</a></p>{% endif %}
+  {% for label, ram, ssd in upgrade_links %}
+  <p><a href="/offers/{{ item.sku|urlencode }}?ram={{ ram }}&amp;ssd={{ ssd }}">Посчитать: {{ label }}</a></p>
+  {% endfor %}
+</section>
+<section class="panel upgrade-card">
   <h2>Стоит ли брать?</h2>
   {% if evaluation.model_price %}
   <p>Оценка модели для {% if selected.parts %}конфигурации после апгрейда{% else %}этой конфигурации{% endif %}: <strong>{{ evaluation.model_price|rub }}</strong>.</p>

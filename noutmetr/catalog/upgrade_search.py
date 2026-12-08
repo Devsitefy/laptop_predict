@@ -2,7 +2,8 @@ import re
 from datetime import datetime, timezone
 
 from noutmetr.catalog.components import cpu_label, key, label_options, token
-from noutmetr.catalog.upgrade import INSTALLATION_RUB, PROFILES, fresh, offers_for, parts_needed
+from noutmetr.catalog.upgrade import INSTALLATION_RUB, fresh
+from noutmetr.catalog.upgrade_coverage import plan_for
 
 CPU_FAMILY = re.compile(r"(Intel Core (?:i[3579]|(?:Ultra )?[3579])|AMD Ryzen (?:AI )?[3579])\s", re.I)
 CPU_ALIASES = {
@@ -63,20 +64,11 @@ def ranked_search(rows, cpu, gpu, ram, ssd, now=None, *, brand="", screen=None, 
 
     upgrades = []
     for row, stock in candidates:
-        for profile in PROFILES.values():
-            if not offers_for((row,), profile.base):
-                continue
-            ram_after = 32 if stock["ram"] < ram else stock["ram"]
-            ssd_after = profile.ssd_after if stock["ssd"] < ssd else stock["ssd"]
-            if ram_after < ram or ssd_after < ssd:
-                continue
-            parts = parts_needed(profile, ram, ssd)
-            if not parts or any(part["price"] is None for part in parts):
-                continue
-            total = stock["price"] + INSTALLATION_RUB + sum(part["price"] for part in parts)
-            upgrades.append({"row": row, "total": total, "parts": parts, "install": INSTALLATION_RUB,
-                             "source": profile.base.source, "ram": ram_after, "ssd": ssd_after})
-            break
+        plan = plan_for(row, stock, ram, ssd)
+        if plan is None or not plan["parts"] or any(part["price"] is None for part in plan["parts"]):
+            continue
+        total = stock["price"] + INSTALLATION_RUB + sum(part["price"] for part in plan["parts"])
+        upgrades.append({"row": row, "total": total, "install": INSTALLATION_RUB, **plan})
 
     if budget is not None:
         ready = [item for item in ready if item["total"] <= budget]

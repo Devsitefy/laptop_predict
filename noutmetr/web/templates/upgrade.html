@@ -47,6 +47,11 @@
   <button>Найти →</button>
 </form>
 <p>ОЗУ и SSD считаются по фиксированным тарифам, установка — 2 000 ₽ за один апгрейд. Цены ноутбуков не старше 36 часов. Доставка и перенос данных не включены.</p>
+<details class="panel upgrade-card">
+<summary>Проверено по спецификациям: {{ coverage.checked }} из {{ coverage.total }} предложений</summary>
+<p>У {{ coverage.upgradeable }} предложений подтверждён апгрейд хотя бы одного компонента ({{ coverage.groups }} платформ). У {{ coverage.locked }} нельзя штатно заменить ни ОЗУ, ни SSD. Для {{ coverage.limit }} подтверждён только лимит ОЗУ. Для {{ coverage.unknown }} данных пока не хватает.</p>
+<p>Из {{ coverage.targets }} предложений с 16 ГБ ОЗУ и SSD от 512 ГБ у {{ coverage.to32 }} рассчитывается переход на 32 ГБ. Считаются предложения магазинов, а не уникальные модели; эти числа относятся к текущему срезу, не ко всему рынку.</p>
+</details>
 {% if model_price %}
 <section class="panel upgrade-card"><h2>Оценка заданной конфигурации: {{ rub(model_price) }}</h2><p>Это оценка модели, не цена покупки. Конкретное предложение проверяется в его карточке.</p></section>
 {% elif full_config %}
@@ -67,7 +72,7 @@
         <p>Штатно: {{ item.row.ram_gb }} ГБ ОЗУ и {{ item.row.ssd_gb }} ГБ SSD. Ноутбук: {{ rub(item.row.price_rub) }}.</p>
         <ul>{% for part in item.parts %}<li>{{ part.recipe }} <strong>{{ rub(part.price) }}</strong></li>{% endfor %}
         <li>Установка: {{ rub(item.install) }}</li></ul>
-        <p><a href="{{ item.source }}">Спецификация производителя</a></p>
+        <p><a href="{{ item.source }}">Спецификация производителя</a>{% if item.basis %} · {{ item.basis }}{% endif %}</p>
       {% endif %}
       <p><strong>{{ rub(item.total) }}</strong> · {{ item.row.store }} · {{ item.row.observed_at[:10] }}</p>
       {% if loop.first and page == 1 and item.parts %}

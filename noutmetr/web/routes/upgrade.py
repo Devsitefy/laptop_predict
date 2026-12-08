@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 
 from noutmetr.catalog.components import key, label_options
 from noutmetr.catalog.repository import catalog
+from noutmetr.catalog.upgrade_coverage import coverage_stats
 from noutmetr.catalog.upgrade_search import cpu_options, ranked_search
 from noutmetr.web.presentation import templates
 from noutmetr.web.price_advice import card_query, config_for, estimate
@@ -54,5 +55,5 @@ def search_view(
         "budget": budget, "families": families, "cpus": cpus,
         "brands": label_options("brand", [r["brand"] for r in rows if r.get("brand")]),
         "gpus": label_options("gpu", [r["gpu"] for r in rows if r.get("gpu")]),
-        "model_price": model_price, "full_config": full_config is not None,
+        "coverage": coverage_stats(rows), "model_price": model_price, "full_config": full_config is not None,
     })
