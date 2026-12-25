@@ -1,10 +1,34 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name }} · Ноутметр{% endblock %}
 {% block body %}
-<section class="page-title">
-<a href="/">← К поиску</a><p><small>{{ item.store }} · {{ item.region }} · цена от {{ item.observed_at[:10] }}</small></p><h1>{{ item.name }}</h1>
-<p>{{ item.cpu }} · {{ item.gpu }} · {{ selected.ram }} ГБ ОЗУ · {{ selected.ssd }} ГБ SSD · {{ item.screen_in }}″{% if selected.parts %} после апгрейда{% endif %}</p>
-<div class="offer-price">{{ selected.total|rub }}</div>
+<section class="page-title offer-header">
+  <a href="/">← К поиску</a>
+  <div class="offer-overview">
+    <div>
+      <div class="offer-store">{{ item.store }} · {{ item.region }} · цена от {{ item.observed_at[:10] }}</div>
+      {% set title = item.name.split(' (', 1)[0] or item.name %}
+      {% if title.startswith(item.brand ~ ' ' ~ item.brand ~ '-') %}
+        {% set title = title.removeprefix(item.brand ~ ' ') %}
+      {% endif %}
+      <h1>{{ title }}</h1>
+      {% if title != item.name %}
+      <details>
+        <summary>Полное название в магазине</summary>
+        <p>{{ item.name }}</p>
+      </details>
+      {% endif %}
+    </div>
+    <div class="offer-buy">
+      {% if selected.parts %}<span>С апгрейдом</span>{% endif %}
+      <div class="offer-price">{{ selected.total|rub }}</div>
+      <a class="button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Открыть в магазине ↗</a>
+    </div>
+  </div>
+<dl class="offer-specs">
+  {% for label, value in [('Процессор', item.cpu), ('Графика', item.gpu), ('Память', selected.ram ~ ' ГБ'), ('SSD', selected.ssd ~ ' ГБ'), ('Экран', item.screen_in ~ '″')] %}
+  <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+  {% endfor %}
+</dl>
 {% if selected.parts %}
 <p>Итого с апгрейдом. Ноутбук в магазине: {{ item.price_rub|rub }} ({{ item.ram_gb }} ГБ ОЗУ и {{ item.ssd_gb }} ГБ SSD).</p>
 <ul>
@@ -14,40 +38,68 @@
 <p><a href="{{ selected.source }}">Спецификация производителя</a>. Детали рассчитаны по тарифам; в цену магазина они не входят.</p>
 {% endif %}
 {% if upgrade_unavailable %}<p role="status">Апгрейд для этого предложения не подтверждён или цена устарела. Ниже оценка штатной конфигурации.</p>{% endif %}
-<a class="button" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Открыть в магазине ↗</a>
 </section>
+<div class="offer-analysis">
 <section class="panel upgrade-card">
-  <h2>Совместимость апгрейда</h2>
-  <p>ОЗУ: {{ compatibility.ram }}. SSD: {{ compatibility.ssd }}.</p>
-  {% if compatibility.source %}<p><a href="{{ compatibility.source }}">{{ compatibility.platform }} · спецификация</a></p>{% endif %}
-  {% for label, ram, ssd in upgrade_links %}
-  <p><a href="/offers/{{ item.sku|urlencode }}?ram={{ ram }}&amp;ssd={{ ssd }}">Посчитать: {{ label }}</a></p>
-  {% endfor %}
-</section>
-<section class="panel upgrade-card">
-  <h2>Стоит ли брать?</h2>
+  <h2>Оценка предложения</h2>
+  <p class="offer-advice">{{ evaluation.advice }}</p>
   {% if evaluation.model_price %}
   <p>Оценка модели для {% if selected.parts %}конфигурации после апгрейда{% else %}этой конфигурации{% endif %}: <strong>{{ evaluation.model_price|rub }}</strong>.</p>
-  {% if evaluation.model_error %}<p>Средняя абсолютная ошибка на отложенных данных для этого ценового сегмента: около {{ evaluation.model_error|rub }}. Это ориентир, не гарантия точности для этой модели.</p>{% endif %}
   {% else %}
   <p>Оценка модели недоступна для этой конфигурации.</p>
   {% endif %}
-  <p><strong>{{ evaluation.advice }}</strong></p>
+
   {% if evaluation.cheaper %}
     {% set option = evaluation.cheaper %}
     <p><a href="/offers/{{ option.row.sku|urlencode }}{% if option.query %}?{{ option.query }}{% endif %}">{{ option.row.name }}</a> · {{ option.total|rub }}{% if option.parts %} с апгрейдом{% endif %} · разница {{ option.saving|rub }}.</p>
   {% endif %}
 </section>
-<section class="panel metrics"><h2>История цены ноутбука{% if selected.parts %} без апгрейда{% endif %}</h2>
+{% if compatibility.ram_code != 'unknown' or compatibility.ssd_code != 'unknown' %}
+<section class="panel upgrade-card">
+  <h2>Совместимость апгрейда</h2>
+  {% if compatibility.ram_code != 'unknown' %}<p>ОЗУ: {{ compatibility.ram }}.</p>{% endif %}
+  {% if compatibility.ssd_code != 'unknown' %}<p>SSD: {{ compatibility.ssd }}.</p>{% endif %}
+  {% if compatibility.source %}<p><a href="{{ compatibility.source }}">{{ compatibility.platform }} · спецификация</a></p>{% endif %}
+  {% for label, ram, ssd in upgrade_links %}
+  <p><a href="/offers/{{ item.sku|urlencode }}?ram={{ ram }}&amp;ssd={{ ssd }}">Посчитать: {{ label }}</a></p>
+  {% endfor %}
+</section>
+{% endif %}
+</div>
+<section class="panel metrics offer-history"><h2>История цены ноутбука{% if selected.parts %} без апгрейда{% endif %}</h2>
 {% if series|length > 1 %}
-<svg viewBox="0 0 600 160" role="img" aria-label="Изменение цены по порядку замеров"><polyline points="{{ points }}" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+<p>Минимум {{ (series|min(attribute=1))[1]|rub }} · Максимум {{ (series|max(attribute=1))[1]|rub }}</p>
+{% set coords = points.split() %}
+{% set last = series|length - 1 %}
+{% set labels = [last, 5]|min %}
+<svg viewBox="-48 -24 696 222" role="img" aria-label="Цены по порядку замеров в рублях">
+  <polyline points="{{ points }}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+  {% for dt, price in series %}
+    {% set i = loop.index0 %}
+    {% set x, y = coords[i].split(',') %}
+    {% set slot = (i * labels / last)|round|int %}
+    {% set caption = (slot * last / labels)|round|int == i %}
+    <g transform="translate({{ x }} {{ y }})">
+      <title>{{ dt[:16]|replace('T',' ') }} UTC · {{ price|rub }}</title>
+      <circle r="{{ 5 if caption else 2 }}" fill="currentColor"/>
+      {% if caption %}
+      <text y="-13" text-anchor="middle" fill="var(--text)" font-weight="700" stroke="var(--panel)" stroke-width="5" paint-order="stroke">{{ price|rub }}</text>
+      <text y="{{ 181 - y|float }}" text-anchor="middle" fill="var(--muted)" font-size="13">{{ dt[8:10] }}.{{ dt[5:7] }} {{ dt[11:16] }}</text>
+      {% endif %}
+    </g>
+  {% endfor %}
+</svg>
 {% else %}<p>Есть только один замер. Данных пока недостаточно, чтобы судить о скидке.</p>{% endif %}
 {% if reference %}
 <p>Отклонение от медианы предыдущих замеров за 30 дней: <strong>{{ '%+.1f'|format(delta) }}%</strong> (ориентир {{ reference|rub }}).</p>
 {% elif series|length > 1 %}
 <p>Для сравнения с медианой нужно минимум три предыдущих дня с замерами.</p>
 {% endif %}
+{% if series|length > 1 %}
+<details><summary>Все замеры ({{ series|length }})</summary>
 <table><thead><tr><th>Замер, UTC</th><th>Цена</th></tr></thead><tbody>
 {% for dt, price in series|reverse %}<tr><td>{{ dt[:16]|replace('T',' ') }}</td><td>{{ price|rub }}</td></tr>{% endfor %}
-</tbody></table></section>
+</tbody></table></details>
+{% endif %}
+</section>
 {% endblock %}

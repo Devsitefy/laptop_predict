@@ -83,5 +83,5 @@ def evaluate_offer(row, rows, selected, now):
     elif error is not None and model_price - price > error:
         advice = "Можно рассмотреть: цена ниже оценки модели, а более дешёвого сопоставимого варианта в каталоге нет."
     else:
-        advice = "Можно рассмотреть: более дешёвого сопоставимого предложения не нашлось, а прогноз не даёт оснований уверенно говорить о переплате."
+        advice = "Можно рассмотреть: более дешёвого сопоставимого предложения не нашлось."
     return {"model_price": model_price, "model_error": error, "cheaper": cheaper, "advice": advice}

@@ -3,12 +3,11 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Ноутметр{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=2">
 <script src="{{ url_for('static', path='estimate.js') }}" defer></script>
 </head>
 <body>
 <header class="top"><div class="shell nav"><a class="logo" href="/"><span>↗</span> Ноутметр</a><nav><a href="/">Поиск ноутбука</a></nav></div></header>
 <main class="shell">{% block body %}{% endblock %}</main>
-<footer class="shell">Ноутметр · Цены предложений, а не фактических продаж</footer>
 </body>
 </html>
